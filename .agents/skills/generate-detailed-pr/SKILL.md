@@ -1,8 +1,9 @@
 ---
 name: generate-detailed-pr
 description: >-
-  Use this skill when the user wants to create, edit, or update a GitHub Pull Request (PR)
-  with a detailed description containing explanations and details of each individual commit.
+  Use this skill when the user asks to "create pr", or wants to create, edit,
+  or update a GitHub Pull Request (PR) with a detailed description containing
+  explanations and details of each individual commit.
 ---
 
 # Generate Detailed PR Description
