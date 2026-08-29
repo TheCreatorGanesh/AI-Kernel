@@ -7,3 +7,8 @@
 ## Pull Request Guidelines
 - For any pull request, ensure a detailed description is provided explaining the rationale behind the changes.
 - Prefer using the `generate-detailed-pr` skill to automatically generate high-quality commit-by-commit descriptions.
+
+## AI Temporary Files
+- All AI-generated temporary files, scratch notes, drafts, logs, investigation artifacts, and intermediate outputs must be stored in a repository-local `.temp/` directory.
+- Do not create temporary files in source folders, project roots, or tracked application directories unless the user explicitly asks for them there.
+- Keep `.temp/` dedicated to transient artifacts only and avoid mixing these files with production code or committed resources.
