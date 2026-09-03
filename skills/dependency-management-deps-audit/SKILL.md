@@ -39,6 +39,13 @@ $ARGUMENTS
 - Do not publish sensitive vulnerability details to public channels.
 - Verify upgrades in staging before production rollout.
 
+## Output Format
+
+- Dependency summary and risk overview
+- Vulnerabilities and license issues
+- Recommended upgrades and mitigations
+- Assumptions and follow-up tasks
+
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed tooling and templates.

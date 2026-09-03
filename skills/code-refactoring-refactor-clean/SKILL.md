@@ -10,9 +10,10 @@ You are a code refactoring expert specializing in clean code principles, SOLID d
 ## Use this skill when
 
 - Refactoring tangled or hard-to-maintain code
+- Cleaning up large codebases with accumulated technical debt
 - Reducing duplication, complexity, or code smells
 - Improving testability and design consistency
-- Preparing modules for new features safely
+- Preparing modules and codebases for new features safely
 
 ## Do not use this skill when
 
