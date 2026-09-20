@@ -1,3 +1,8 @@
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# AI temp artifacts
 .temp/*
 !.temp/README.md
