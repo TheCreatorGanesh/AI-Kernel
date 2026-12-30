@@ -14,10 +14,10 @@ Run this workflow **before** editing or creating files in any repository.
 ## Steps
 
 1. Choose a descriptive branch name for the requested change (e.g., `feat/...`, `fix/...`, `chore/...`).
-2. Run `.agents/scripts/prepare-branch.sh` against the target repository (use `BypassSandbox: true` since `.git` lockfiles and `git fetch` require it):
+2. Run `prepare-branch.sh` against the target repository (use `BypassSandbox: true` since `.git` lockfiles and `git fetch` require it):
 
    ```bash
-   bash .agents/scripts/prepare-branch.sh --repo <repo-path> --new-branch <new-branch-name>
+   bash /Users/ganeshm/Desktop/SourceCode/AI-Kernel/.agents/scripts/prepare-branch.sh --repo <repo-path> --new-branch <new-branch-name>
    ```
 
 3. **Behavior of the script:**
