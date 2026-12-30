@@ -3,6 +3,7 @@
 ## Development Workflow
 - Keep code modular and readable.
 - Ensure all automated tests pass before committing code.
+- Before making any file changes in a repository, follow the `git-branch-prep` skill (`.agents/skills/git-branch-prep/SKILL.md`): if the current branch (excluding `main`) is already merged into `origin/main`, delete it and create a new branch from `origin/main` before proceeding.
 
 ## Pull Request Guidelines
 - For any pull request, ensure a detailed description is provided explaining the rationale behind the changes.
