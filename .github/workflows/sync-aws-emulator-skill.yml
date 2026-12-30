@@ -1,0 +1,88 @@
+name: Sync aws-emulator skill
+
+on:
+  schedule:
+    # Run weekly every Monday at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for new aws-emulator skill version
+        id: check
+        env:
+          TOOLKIT_BASE_URL: https://agent-toolkit.us-east-1.api.aws
+        run: |
+          set -euo pipefail
+
+          latest_tag="$(curl -fsSL "${TOOLKIT_BASE_URL}/skills/aws-emulator/latest" | tr -d '[:space:]')"
+          if [[ -z "${latest_tag}" ]]; then
+            echo "Failed to resolve latest aws-emulator skill version" >&2
+            exit 1
+          fi
+
+          latest_num="${latest_tag#v}"
+          current_num=""
+          if [[ -f skills/aws-emulator/SKILL.md ]]; then
+            current_num="$(awk '/^version:[[:space:]]*/ {print $2; exit}' skills/aws-emulator/SKILL.md | tr -d '[:space:]')"
+          fi
+          current_num="${current_num#v}"
+
+          echo "latest_tag=${latest_tag}" >> "${GITHUB_OUTPUT}"
+          echo "current_num=${current_num}" >> "${GITHUB_OUTPUT}"
+
+          if [[ "${latest_num}" != "${current_num}" ]]; then
+            echo "update_needed=true" >> "${GITHUB_OUTPUT}"
+            echo "New version available: ${latest_tag} (current: ${current_num:-none})"
+          else
+            echo "update_needed=false" >> "${GITHUB_OUTPUT}"
+            echo "aws-emulator skill is already up to date (${latest_tag})"
+          fi
+
+      - name: Download, verify, and extract aws-emulator skill
+        if: steps.check.outputs.update_needed == 'true'
+        env:
+          TOOLKIT_BASE_URL: https://agent-toolkit.us-east-1.api.aws
+          LATEST_TAG: ${{ steps.check.outputs.latest_tag }}
+        run: |
+          set -euo pipefail
+
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "${tmp_dir}"' EXIT
+
+          zip_path="${tmp_dir}/aws-emulator.zip"
+          expected_sha="$(curl -fsSL "${TOOLKIT_BASE_URL}/skills/aws-emulator/versions/${LATEST_TAG}/files/download/checksum" | awk '{print tolower($1)}')"
+          curl -fsSL "${TOOLKIT_BASE_URL}/skills/aws-emulator/versions/${LATEST_TAG}/files/download" -o "${zip_path}"
+
+          actual_sha="$(sha256sum "${zip_path}" | awk '{print tolower($1)}')"
+          if [[ "${actual_sha}" != "${expected_sha}" ]]; then
+            echo "Checksum mismatch: expected ${expected_sha}, got ${actual_sha}" >&2
+            exit 1
+          fi
+
+          rm -rf skills/aws-emulator
+          mkdir -p skills/aws-emulator
+          unzip -q -o "${zip_path}" -d skills/aws-emulator
+
+      - name: Create Pull Request
+        if: steps.check.outputs.update_needed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(skills): sync aws-emulator skill to ${{ steps.check.outputs.latest_tag }}"
+          title: "chore(skills): sync aws-emulator skill to ${{ steps.check.outputs.latest_tag }}"
+          body: |
+            Automated weekly sync of the `aws-emulator` skill from the AWS Agent Toolkit endpoint (referenced by [`aws/aws-emulator`](https://github.com/aws/aws-emulator)).
+
+            - **Previous version:** `${{ steps.check.outputs.current_num || 'none' }}`
+            - **New version:** `${{ steps.check.outputs.latest_tag }}`
+          branch: chore/sync-aws-emulator-skill
+          delete-branch: true
