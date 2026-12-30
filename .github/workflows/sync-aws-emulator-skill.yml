@@ -73,16 +73,36 @@ jobs:
           mkdir -p skills/aws-emulator
           unzip -q -o "${zip_path}" -d skills/aws-emulator
 
-      - name: Create Pull Request
+      - name: Create or update Pull Request
         if: steps.check.outputs.update_needed == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          commit-message: "chore(skills): sync aws-emulator skill to ${{ steps.check.outputs.latest_tag }}"
-          title: "chore(skills): sync aws-emulator skill to ${{ steps.check.outputs.latest_tag }}"
-          body: |
-            Automated weekly sync of the `aws-emulator` skill from the AWS Agent Toolkit endpoint (referenced by [`aws/aws-emulator`](https://github.com/aws/aws-emulator)).
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST_TAG: ${{ steps.check.outputs.latest_tag }}
+          CURRENT_NUM: ${{ steps.check.outputs.current_num }}
+        run: |
+          set -euo pipefail
 
-            - **Previous version:** `${{ steps.check.outputs.current_num || 'none' }}`
-            - **New version:** `${{ steps.check.outputs.latest_tag }}`
-          branch: chore/sync-aws-emulator-skill
-          delete-branch: true
+          if [[ -z "$(git status --porcelain skills/aws-emulator)" ]]; then
+            echo "No file changes to commit."
+            exit 0
+          fi
+
+          branch="chore/sync-aws-emulator-skill"
+          title="chore(skills): sync aws-emulator skill to ${LATEST_TAG}"
+          body="Automated weekly sync of the \`aws-emulator\` skill from the AWS Agent Toolkit endpoint (referenced by [\`aws/aws-emulator\`](https://github.com/aws/aws-emulator)).
+
+          - **Previous version:** \`${CURRENT_NUM:-none}\`
+          - **New version:** \`${LATEST_TAG}\`"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${branch}"
+          git add skills/aws-emulator
+          git commit -m "${title}"
+          git push --force-with-lease origin "${branch}"
+
+          if gh pr view "${branch}" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "${branch}" --title "${title}" --body "${body}"
+          else
+            gh pr create --base main --head "${branch}" --title "${title}" --body "${body}"
+          fi
