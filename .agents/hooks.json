@@ -1,0 +1,11 @@
+{
+  "workspace-folder-loader": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/load-workspace-folders.py",
+        "timeout": 10
+      }
+    ]
+  }
+}
