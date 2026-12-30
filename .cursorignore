@@ -1,0 +1,5 @@
+# Secret & Credential Files (Cursor Ignore Rules)
+~/.zshrc
+.env
+.env.*
+*.env

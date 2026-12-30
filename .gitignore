@@ -6,3 +6,7 @@
 # AI temp artifacts
 .temp/*
 !.temp/README.md
+
+# Environment & secret files
+.env
+.env.*

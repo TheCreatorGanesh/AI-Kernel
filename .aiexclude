@@ -1,0 +1,5 @@
+# Secret & Credential Files (AI Exclude Rules)
+~/.zshrc
+.env
+.env.*
+*.env

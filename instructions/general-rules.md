@@ -12,3 +12,7 @@
 - All AI-generated temporary files, scratch notes, drafts, logs, investigation artifacts, and intermediate outputs must be stored in a repository-local `.temp/` directory.
 - Do not create temporary files in source folders, project roots, or tracked application directories unless the user explicitly asks for them there.
 - Keep `.temp/` dedicated to transient artifacts only and avoid mixing these files with production code or committed resources.
+
+## Security & Ignore/Deny Rules
+- **NEVER** read, open, search, cat, or modify `~/.zshrc` or any `.env*` file (`.env`, `.env.*`).
+- **NEVER** run commands that print environment variables or secrets (`env`, `printenv`, `export`, `set`, or `echo $JIRA_*`).
