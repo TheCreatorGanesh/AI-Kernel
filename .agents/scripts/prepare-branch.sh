@@ -60,9 +60,14 @@ FORCE_DELETE=false
 if git -C "$REPO" merge-base --is-ancestor "$CURRENT_BRANCH" origin/main; then
   IS_MERGED=true
 elif command -v gh >/dev/null 2>&1; then
-  MERGED_PR_COUNT="$(
-    cd "$REPO" && gh pr list --head "$CURRENT_BRANCH" --state merged --json number --jq 'length' 2>/dev/null || echo 0
-  )"
+  GH_ERR_FILE="$(mktemp)"
+  if MERGED_PR_COUNT="$(cd "$REPO" && gh pr list --head "$CURRENT_BRANCH" --state merged --json number --jq 'length' 2>"$GH_ERR_FILE")"; then
+    rm -f "$GH_ERR_FILE"
+  else
+    echo "Warning: failed to query merged PRs via 'gh pr list' ($(tr '\n' ' ' < "$GH_ERR_FILE")). Treating '$CURRENT_BRANCH' as unmerged." >&2
+    rm -f "$GH_ERR_FILE"
+    MERGED_PR_COUNT=0
+  fi
   if [[ "$MERGED_PR_COUNT" -gt 0 ]]; then
     # Only treat as safely merged if local branch isn't ahead of its remote tracking branch.
     if git -C "$REPO" show-ref --verify --quiet "refs/remotes/origin/$CURRENT_BRANCH"; then
@@ -79,13 +84,18 @@ elif command -v gh >/dev/null 2>&1; then
 fi
 
 if [[ "$IS_MERGED" == "true" ]]; then
-  git -C "$REPO" checkout -b "$NEW_BRANCH" origin/main
-  if [[ "$FORCE_DELETE" == "true" ]]; then
-    git -C "$REPO" branch -D "$CURRENT_BRANCH"
+  if [[ "$NEW_BRANCH" == "$CURRENT_BRANCH" ]]; then
+    git -C "$REPO" checkout -B "$NEW_BRANCH" origin/main
+    echo "Reset merged branch '$CURRENT_BRANCH' to origin/main."
   else
-    git -C "$REPO" branch -d "$CURRENT_BRANCH"
+    git -C "$REPO" checkout -b "$NEW_BRANCH" origin/main
+    if [[ "$FORCE_DELETE" == "true" ]]; then
+      git -C "$REPO" branch -D "$CURRENT_BRANCH"
+    else
+      git -C "$REPO" branch -d "$CURRENT_BRANCH"
+    fi
+    echo "Deleted merged branch '$CURRENT_BRANCH' and created '$NEW_BRANCH' from origin/main."
   fi
-  echo "Deleted merged branch '$CURRENT_BRANCH' and created '$NEW_BRANCH' from origin/main."
 else
   echo "Current branch '$CURRENT_BRANCH' has unmerged work and was NOT deleted." >&2
   exit 3
