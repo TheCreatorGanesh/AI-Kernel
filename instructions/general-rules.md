@@ -8,6 +8,7 @@
 ## Pull Request Guidelines
 - For any pull request, ensure a detailed description is provided explaining the rationale behind the changes.
 - Prefer using the `generate-detailed-pr` skill to automatically generate high-quality commit-by-commit descriptions.
+- When working on a Jira ticket, follow the `jira-pr-sync` skill (`skills/jira-pr-sync/SKILL.md`): include the Jira ticket key in the PR title, post a comment with the PR link on the Jira ticket, and transition the ticket only to **In Review** (never **Done**).
 
 ## AI Temporary Files
 - All AI-generated temporary files, scratch notes, drafts, logs, investigation artifacts, and intermediate outputs must be stored in a repository-local `.temp/` directory.
