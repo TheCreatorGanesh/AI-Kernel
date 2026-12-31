@@ -1,9 +1,9 @@
 ---
 name: jira-pr-sync
 description: >-
-  Enforce Jira ticket key in GitHub Pull Request titles and automatically post
-  a comment with the PR link on the Jira ticket (plus transition ticket status)
-  when creating or merging a PR for a Jira issue.
+  Enforce Jira ticket key in GitHub Pull Request titles, post a comment with
+  relevant PR details on the Jira ticket, and transition the ticket to In Review
+  (never Done).
 ---
 
 # Jira–PR Sync Skill
@@ -53,14 +53,15 @@ Immediately after `gh pr create` succeeds and returns `<PR_URL>`, add a comment 
   }'
 ```
 
-### 3. Transition Jira Ticket Status
+### 3. Transition Jira Ticket Status to In Review (Never Done)
+- **NEVER** transition a Jira ticket to **Done**; only transition it to **In Review** after posting the PR comment.
 - List available transitions:
   ```bash
   /Users/ganeshm/Desktop/SourceCode/AI-Kernel/skills/jira/scripts/jira-api.sh \
     GET /rest/api/3/issue/<TICKET-KEY>/transitions
   ```
-- Transition to **In Review** when the PR is opened, or **Done** once the PR is merged:
+- Transition to **In Review**:
   ```bash
   /Users/ganeshm/Desktop/SourceCode/AI-Kernel/skills/jira/scripts/jira-api.sh \
-    POST /rest/api/3/issue/<TICKET-KEY>/transitions '{"transition":{"id":"<TRANSITION_ID>"}}'
+    POST /rest/api/3/issue/<TICKET-KEY>/transitions '{"transition":{"id":"<IN_REVIEW_TRANSITION_ID>"}}'
   ```
