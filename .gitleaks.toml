@@ -1,0 +1,3 @@
+[extend]
+# Uses default Gitleaks rule configuration
+useDefault = true
