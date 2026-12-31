@@ -66,14 +66,19 @@ To limit returned fields:
 
 ### 3. Create an Issue (`POST /rest/api/3/issue`)
 
-Jira REST API v3 uses Atlassian Document Format (ADF) for `description`:
+**Issue Creation Defaults & Field Rules:**
+- **Assignee**: Always set `assignee` to the reporter/creator by default (`GET /rest/api/3/myself` -> `accountId`) unless the user explicitly specifies another assignee. (Do not leave `assignee` unset, or Jira may default it to the project lead.)
+- **Acceptance Criteria**: Always check the project/issue type's dedicated `Acceptance Criteria` custom field via `GET /rest/api/3/issue/{key}/editmeta` or `GET /rest/api/3/issue/createmeta/{projectKey}/issuetypes/{issueTypeId}` (for example, `customfield_10042` on `IS` Stories) and populate that field using ADF instead of appending Acceptance Criteria to `description`.
+
+Jira REST API v3 uses Atlassian Document Format (ADF) for `description` and `Acceptance Criteria`:
 
 ```bash
 ./scripts/jira-api.sh POST /rest/api/3/issue '{
   "fields": {
     "project": { "key": "PROJ" },
     "summary": "Fix authentication timeout on token refresh",
-    "issuetype": { "name": "Bug" },
+    "issuetype": { "name": "Story" },
+    "assignee": { "accountId": "<creator-account-id>" },
     "description": {
       "type": "doc",
       "version": 1,
@@ -82,6 +87,28 @@ Jira REST API v3 uses Atlassian Document Format (ADF) for `description`:
           "type": "paragraph",
           "content": [
             { "type": "text", "text": "Detailed description of the issue." }
+          ]
+        }
+      ]
+    },
+    "customfield_10042": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    { "type": "text", "text": "Testable acceptance criterion." }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
