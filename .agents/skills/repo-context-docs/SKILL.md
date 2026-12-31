@@ -62,7 +62,11 @@ For **each** table, create `docs/database/tables/<table_name>.md` containing:
 5. **Functions & Procedures Involved** — any DB functions, triggers, or stored procedures (state explicitly if none exist), plus the repository queries/transactions operating on the table (e.g., atomic updates, `FOR UPDATE` locks).
 6. **Seed Data & Notes** — default seed rows, soft-delete/status caveats, or discrepancies between DB constraints and application-layer validation.
 
-### 5. Verify & Cross-Link
+### 5. Verify, Prune Stale Docs & Cross-Link
 - Re-check every status code, error string, TTL, claim name, config key, column type/length, constraint, index, and FK against the files you read.
+- **Prune stale documentation**:
+  - Compare existing `docs/database/tables/*.md` against the **current effective schema** after applying all migrations in order (including `CREATE`, `ALTER TABLE ... ADD/ALTER/DROP/RENAME`, `DROP TABLE`, and changes to column types/lengths, nullability, defaults, constraints, indexes, or foreign keys).
+  - Delete doc files for dropped/removed tables and remove them from `docs/database/README.md`, its Mermaid ER diagram, and any inbound-reference lists on other tables.
+  - Remove or mark as deprecated/removed any deleted endpoints, services, or business rules in `docs/business-logic.md`.
 - Add concise links to `docs/business-logic.md` and `docs/database/README.md` in `README.md`.
 - Note any gaps or deprecated flows clearly.
